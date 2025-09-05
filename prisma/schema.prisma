@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  image    Image @relation(fields: [imageId], references: [id])
+  imageId   String @unique
+  comments  Comment[]
+  replies   Reply[] @relation("ReplyWriter")
+  repliedTo Reply[] @relation("ReplyToUser")
+}
+
+model Image {
+  id String @id @default(uuid())
+  png String?
+  webp String?
+  user User?
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
+  score     Int      @default(0)
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  replies   Reply[]
+}
+
+model Reply {
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
+  score     Int      @default(0)
+  replyingTo  User     @relation("ReplyToUser", fields: [replyingToId], references: [id])
+  replyingToId String
+  user      User     @relation("ReplyWriter", fields: [writerId], references: [id])
+  writerId String
+  comment   Comment  @relation(fields: [commentId], references: [id])
+  commentId String
+}     
+
