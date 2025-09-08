@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import Image from "next/image";
 
 export default async function Home() {
   const users = await prisma.user.findMany();
@@ -8,6 +9,12 @@ export default async function Home() {
         {users.map((user) => (
           <div key={user.id}>
             <li>{user.username}</li>
+            <Image
+              width={50}
+              height={50}
+              src={user.imgPng}
+              alt={`${user.username} avatar image`}
+            />
           </div>
         ))}
       </main>
