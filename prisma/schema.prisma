@@ -20,8 +20,6 @@ model User {
   imgPng String
   imgWebp String
   comments  Comment[]
-  replies   Reply[] @relation("ReplyWriter")
-  repliedTo Reply[] @relation("ReplyToUser")
 }
 
  
@@ -30,21 +28,10 @@ model Comment {
   content   String
   createdAt DateTime @default(now())
   score     Int      @default(0)
-  user      User     @relation(fields: [userId], references: [id])
-  userId    String
-  replies   Reply[]
+  commenter      User     @relation(fields: [commenterId], references: [id])
+  commenterId    String
+  parentId String?
+  parent Comment? @relation("CommentReplies", fields: [parentId], references: [id])
+  replies Comment[] @relation("CommentReplies")
 }
-
-model Reply {
-  id        String   @id @default(uuid())
-  content   String
-  createdAt DateTime @default(now())
-  score     Int      @default(0)
-  replyingTo  User     @relation("ReplyToUser", fields: [replyingToId], references: [id])
-  replyingToId String
-  user      User     @relation("ReplyWriter", fields: [writerId], references: [id])
-  writerId String
-  comment   Comment  @relation(fields: [commentId], references: [id])
-  commentId String
-}     
 
