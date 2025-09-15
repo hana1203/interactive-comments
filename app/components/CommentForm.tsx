@@ -1,6 +1,7 @@
 "use client";
 import Form from "next/form";
 import Image from "next/image";
+import { User } from "../types/user";
 
 type SendComment = {
   type: "SEND";
@@ -12,13 +13,6 @@ type ReplyComment = {
 };
 
 type PostComment = ReplyComment | SendComment;
-
-interface User {
-  imgPng: string;
-  username: string;
-  id: string;
-  imgWebp: string;
-}
 
 interface Props {
   loggedinUser: User;
@@ -36,8 +30,8 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
   }
 
   return (
-    <Form action={linkPostComment}>
-      <div>
+    <Form action={linkPostComment} className="border-1">
+      <div className="flex">
         {loggedinUser && (
           <Image
             width={50}
@@ -50,6 +44,7 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
           id="newcomment"
           name="newcomment"
           placeholder="Add a comment... "
+          className="border-1 rounded"
         />
         <button type="submit">{postComment.type}</button>
       </div>

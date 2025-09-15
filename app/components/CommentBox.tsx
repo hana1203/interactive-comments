@@ -5,34 +5,26 @@ import minusIcon from "../../public/images/icon-minus.svg";
 import editIcon from "../../public/images/icon-edit.svg";
 import deleteIcon from "../../public/images/icon-delete.svg";
 import replyIcon from "../../public/images/icon-reply.svg";
-import { useState } from "react";
+import { useCallback } from "react";
+import { Comment } from "../types/comment";
+import { User } from "../types/user";
 
 interface Props {
-  comment: {
-    commenter: {
-      imgPng: string;
-      username: string;
-      id: string;
-      imgWebp: string;
-    };
-    parentId: string | null;
-    score: number;
-    id: string;
-    createdAt: Date;
-    content: string;
-    commenterId: string;
-  };
-  loggedinUserId: string;
-
+  comment: Comment;
+  loggedinUser: User;
+  onClickReply?: (commentId: string) => void;
   replyingToUsername?: string;
 }
 
-const CommentBox = ({ comment, loggedinUserId, replyingToUsername }: Props) => {
-  const [openReplyCommentForm, setOpenReplyCommentForm] =
-    useState<boolean>(false);
-  function handleOpenReplyCommentForm() {
-    setOpenReplyCommentForm(!openReplyCommentForm);
-  }
+const CommentBox = ({
+  comment,
+  loggedinUser,
+  onClickReply,
+  replyingToUsername,
+}: Props) => {
+  const handleOpenReplyCommentForm = useCallback(() => {
+    onClickReply?.(comment.id);
+  }, [onClickReply, comment.id]);
 
   return (
     <div className={`border-1 ${comment.parentId && "ml-8"} flex`}>
@@ -54,13 +46,13 @@ const CommentBox = ({ comment, loggedinUserId, replyingToUsername }: Props) => {
             alt={`${comment.commenter.username} avatar image`}
           />
           <span>{comment.commenter.username}</span>
-          {loggedinUserId == comment.commenter.id && (
+          {loggedinUser.id == comment.commenter.id && (
             <span className="inline-flex items-center rounded-[2px] bg-indigo-400/10 px-1 text-xs font-medium text-indigo-400 inset-ring inset-ring-indigo-400/30">
               you
             </span>
           )}
           <span>{comment.createdAt.toLocaleDateString()}</span>
-          {loggedinUserId == comment.commenter.id ? (
+          {loggedinUser.id == comment.commenter.id ? (
             <>
               <button>
                 <Image src={deleteIcon} alt="delete" />
