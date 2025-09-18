@@ -5,7 +5,6 @@ import minusIcon from "../../public/images/icon-minus.svg";
 import editIcon from "../../public/images/icon-edit.svg";
 import deleteIcon from "../../public/images/icon-delete.svg";
 import replyIcon from "../../public/images/icon-reply.svg";
-import { useCallback } from "react";
 import { Comment } from "../types/comment";
 import { User } from "../types/user";
 
@@ -22,12 +21,12 @@ const CommentBox = ({
   onClickReply,
   replyingToUsername,
 }: Props) => {
-  const handleOpenReplyCommentForm = useCallback(() => {
+  function handleOpenReplyCommentForm() {
     onClickReply?.(comment.id);
-  }, [onClickReply, comment.id]);
+  }
 
   return (
-    <div className={`border-1 ${comment.parentId && "ml-8"} flex`}>
+    <div className={`border-1 flex`}>
       <div className="flex flex-col">
         <button>
           <Image src={plusIcon} alt="add score" />
