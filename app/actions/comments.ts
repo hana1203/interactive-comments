@@ -38,3 +38,40 @@ export async function createReply(parentId: string, formData: FormData) {
   }
   revalidatePath("/");
 }
+
+export async function deleteComment(id: string) {
+  const loggedinUser = await prisma.user.findUnique({
+    where: {
+      username: "juliusomo",
+    },
+  });
+  if (loggedinUser) {
+    await prisma.comment.delete({
+      where: {
+        id,
+      },
+    });
+  }
+  revalidatePath("/");
+}
+
+export async function updateComment(id: string, formData: FormData) {
+  const loggedinUser = await prisma.user.findUnique({
+    where: {
+      username: "juliusomo",
+    },
+  });
+  const updatedComment = formData.get("updatecomment") as string;
+  if (loggedinUser) {
+    await prisma.comment.update({
+      where: {
+        commenterId: loggedinUser.id,
+        id,
+      },
+      data: {
+        content: updatedComment,
+      },
+    });
+  }
+  revalidatePath("/");
+}

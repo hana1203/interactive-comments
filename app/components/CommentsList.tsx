@@ -2,7 +2,7 @@
 import { useState } from "react";
 import CommentBox from "./CommentBox";
 import CommentForm from "./CommentForm";
-import { createReply } from "../actions/comments";
+import { createReply, deleteComment } from "../actions/comments";
 import { User } from "../types/user";
 import { Comment } from "../types/comment";
 
@@ -37,15 +37,31 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
   const commentsByOtherUsers = comments.filter(
     (c) => loggedinUser.id !== c.commenterId
   );
-  const initObj: Record<string, boolean> = {};
-  commentsByOtherUsers.forEach((comment) => (initObj[comment.id] = false));
+  const commentsByOthersObj: Record<string, boolean> = {};
+  commentsByOtherUsers.forEach(
+    (comment) => (commentsByOthersObj[comment.id] = false)
+  );
   const [isOpenReplyForm, setIsOpenReplyForm] =
-    useState<Record<string, boolean>>(initObj);
+    useState<Record<string, boolean>>(commentsByOthersObj);
 
   function handleClickReply(commentId: string) {
     setIsOpenReplyForm({
       ...isOpenReplyForm,
       [commentId]: !isOpenReplyForm[commentId],
+    });
+  }
+
+  const commentsByMySelf = comments.filter(
+    (c) => loggedinUser.id === c.commenterId
+  );
+  const commentsByMySelfObj: Record<string, boolean> = {};
+  commentsByMySelf.forEach((c) => (commentsByMySelfObj[c.id] = false));
+  const [isOpenEditForm, setIsOpenEditForm] = useState(commentsByMySelfObj);
+
+  function handleEditComment(commentId: string) {
+    setIsOpenEditForm({
+      ...isOpenEditForm,
+      [commentId]: !isOpenEditForm[commentId],
     });
   }
 
@@ -55,6 +71,7 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
         {comments.map((comment) => {
           const children = childrenByParentId[comment.id];
           const isReplyTarget = isOpenReplyForm[comment.id] === true;
+          const isOpenEditFormTarget = isOpenEditForm[comment.id] === true;
           let firstChildrenFlag = false;
           for (const root of rootComments) {
             if (root.id === comment.parentId) {
@@ -67,6 +84,9 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
                 comment={comment}
                 loggedinUser={loggedinUser}
                 onClickReply={handleClickReply}
+                isOpenEditForm={isOpenEditFormTarget}
+                onClickEditComment={handleEditComment}
+                onDeleteComment={deleteComment}
                 {...(comment.parentId !== null && {
                   replyingToUsername: getParentCommentUsername(
                     comment.parentId
@@ -74,16 +94,14 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
                 })}
               />
               {isReplyTarget && (
-                <div className="mt-2">
-                  <CommentForm
-                    loggedinUser={loggedinUser}
-                    postComment={{
-                      type: "REPLY",
-                      replyComment: (formData) =>
-                        createReply(comment.id, formData),
-                    }}
-                  />
-                </div>
+                <CommentForm
+                  loggedinUser={loggedinUser}
+                  postComment={{
+                    type: "REPLY",
+                    replyComment: (formData) =>
+                      createReply(comment.id, formData),
+                  }}
+                />
               )}
               {children?.length > 0 && (
                 <div

@@ -7,11 +7,16 @@ import deleteIcon from "../../public/images/icon-delete.svg";
 import replyIcon from "../../public/images/icon-reply.svg";
 import { Comment } from "../types/comment";
 import { User } from "../types/user";
+import CommentForm from "./CommentForm";
+import { updateComment } from "../actions/comments";
 
 interface Props {
   comment: Comment;
   loggedinUser: User;
   onClickReply?: (commentId: string) => void;
+  isOpenEditForm: boolean;
+  onClickEditComment?: (commentId: string) => void;
+  onDeleteComment?: (commentId: string) => void;
   replyingToUsername?: string;
 }
 
@@ -19,12 +24,11 @@ const CommentBox = ({
   comment,
   loggedinUser,
   onClickReply,
+  isOpenEditForm,
+  onClickEditComment,
+  onDeleteComment,
   replyingToUsername,
 }: Props) => {
-  function handleOpenReplyCommentForm() {
-    onClickReply?.(comment.id);
-  }
-
   return (
     <div className={`border-1 flex`}>
       <div className="flex flex-col">
@@ -53,26 +57,40 @@ const CommentBox = ({
           <span>{comment.createdAt.toLocaleDateString()}</span>
           {loggedinUser.id == comment.commenter.id ? (
             <>
-              <button>
+              <button onClick={() => onDeleteComment?.(comment.id)}>
                 <Image src={deleteIcon} alt="delete" />
                 Delete
               </button>
-              <button>
+              <button onClick={() => onClickEditComment?.(comment.id)}>
                 <Image src={editIcon} alt="edit" />
-                Ediit
+                Edit
               </button>
             </>
           ) : (
-            <button onClick={handleOpenReplyCommentForm}>
+            <button onClick={() => onClickReply?.(comment.id)}>
               <Image src={replyIcon} alt="reply" />
               Reply
             </button>
           )}
         </div>
-        <div>
-          {comment.parentId && <span>@{replyingToUsername} </span>}
-          {comment.content}
-        </div>
+        {isOpenEditForm ? (
+          <CommentForm
+            loggedinUser={loggedinUser}
+            postComment={{
+              type: "UPDATE",
+              ...(replyingToUsername && {
+                originalReplyingTo: replyingToUsername,
+              }),
+              originalContent: comment.content,
+              updateComment: (formData) => updateComment(comment.id, formData),
+            }}
+          />
+        ) : (
+          <div>
+            {comment.parentId && <span>@{replyingToUsername} </span>}
+            {comment.content}
+          </div>
+        )}
       </div>
     </div>
   );
