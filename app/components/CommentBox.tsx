@@ -13,8 +13,10 @@ import { updateComment } from "../actions/comments";
 interface Props {
   comment: Comment;
   loggedinUser: User;
-  onClickReply?: (commentId: string) => void;
   isOpenEditForm: boolean;
+  onAddScore: (commentId: string) => void;
+  onSubtractScore: (commentId: string) => void;
+  onClickReply?: (commentId: string) => void;
   onClickEditComment?: (commentId: string) => void;
   onDeleteComment?: (commentId: string) => void;
   replyingToUsername?: string;
@@ -23,6 +25,8 @@ interface Props {
 const CommentBox = ({
   comment,
   loggedinUser,
+  onAddScore,
+  onSubtractScore,
   onClickReply,
   isOpenEditForm,
   onClickEditComment,
@@ -32,11 +36,11 @@ const CommentBox = ({
   return (
     <div className={`border-1 flex`}>
       <div className="flex flex-col">
-        <button>
+        <button onClick={() => onAddScore(comment.id)}>
           <Image src={plusIcon} alt="add score" />
         </button>
         <span>{comment.score}</span>
-        <button>
+        <button onClick={() => onSubtractScore(comment.id)}>
           <Image src={minusIcon} alt="subtract score" />
         </button>
       </div>

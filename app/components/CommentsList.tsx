@@ -2,7 +2,12 @@
 import { useState } from "react";
 import CommentBox from "./CommentBox";
 import CommentForm from "./CommentForm";
-import { createReply, deleteComment } from "../actions/comments";
+import {
+  createReply,
+  decreaseScore,
+  deleteComment,
+  increaseScore,
+} from "../actions/comments";
 import { User } from "../types/user";
 import { Comment } from "../types/comment";
 
@@ -83,6 +88,8 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
               <CommentBox
                 comment={comment}
                 loggedinUser={loggedinUser}
+                onAddScore={increaseScore}
+                onSubtractScore={decreaseScore}
                 onClickReply={handleClickReply}
                 isOpenEditForm={isOpenEditFormTarget}
                 onClickEditComment={handleEditComment}

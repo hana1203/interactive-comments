@@ -75,3 +75,45 @@ export async function updateComment(id: string, formData: FormData) {
   }
   revalidatePath("/");
 }
+
+export async function increaseScore(id: string) {
+  const loggedinUser = await prisma.user.findUnique({
+    where: {
+      username: "juliusomo",
+    },
+  });
+  if (loggedinUser) {
+    await prisma.comment.update({
+      where: {
+        id,
+      },
+      data: {
+        score: {
+          increment: 1,
+        },
+      },
+    });
+  }
+  revalidatePath("/");
+}
+
+export async function decreaseScore(id: string) {
+  const loggedinUser = await prisma.user.findUnique({
+    where: {
+      username: "juliusomo",
+    },
+  });
+  if (loggedinUser) {
+    await prisma.comment.update({
+      where: {
+        id,
+      },
+      data: {
+        score: {
+          decrement: 1,
+        },
+      },
+    });
+  }
+  revalidatePath("/");
+}
