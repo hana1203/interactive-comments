@@ -11,6 +11,7 @@ type SendComment = {
 type ReplyComment = {
   type: "REPLY";
   replyComment: (formData: FormData) => void;
+  originalReplyingTo: string;
 };
 type UpdateComment = {
   type: "UPDATE";
@@ -27,6 +28,11 @@ interface Props {
 
 const CommentForm = ({ loggedinUser, postComment }: Props) => {
   function linkPostComment(formData: FormData) {
+    const fieldName =
+      postComment.type === "UPDATE" ? "updatecomment" : "newcomment";
+    const rawValue = (formData.get(fieldName) as string) ?? "";
+    const strippedValue = rawValue.replace(/^@\w+\s+/, "");
+    formData.set(fieldName, strippedValue);
     switch (postComment.type) {
       case "SEND":
         return postComment.sendComment(formData);
@@ -37,20 +43,27 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
     }
   }
 
-  const [textAreaValue, setTextAreaValue] = useState(
-    postComment.type === "UPDATE"
-      ? `${
+  function initTextValue() {
+    switch (postComment.type) {
+      case "REPLY":
+        return `@${postComment.originalReplyingTo} `;
+      case "UPDATE":
+        return `${
           postComment.originalReplyingTo
             ? `@${postComment.originalReplyingTo}`
-            : ``
-        } ${postComment.originalContent}`
-      : ""
-  );
+            : ""
+        } ${postComment.originalContent}`;
+      case "SEND":
+        return "";
+    }
+  }
+
+  const [textAreaValue, setTextAreaValue] = useState(initTextValue);
 
   function handleChangeTextAreaValue(
     event: React.ChangeEvent<HTMLTextAreaElement>
   ) {
-    if (postComment.type === "UPDATE") {
+    if (postComment.type === "UPDATE" || postComment.type === "REPLY") {
       setTextAreaValue(event.target.value);
     }
   }
@@ -75,10 +88,12 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
           name={postComment.type === "UPDATE" ? "updatecomment" : "newcomment"}
           placeholder={postComment.type === "UPDATE" ? "" : "Add a comment... "}
           className="w-full border-1 rounded"
-          {...(postComment.type === "UPDATE" && {
+          {...((postComment.type === "UPDATE" ||
+            postComment.type === "REPLY") && {
             value: textAreaValue,
           })}
-          {...(postComment.type === "UPDATE" && {
+          {...((postComment.type === "UPDATE" ||
+            postComment.type === "REPLY") && {
             onChange: handleChangeTextAreaValue,
           })}
         />

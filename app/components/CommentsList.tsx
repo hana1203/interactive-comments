@@ -100,6 +100,7 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
                     type: "REPLY",
                     replyComment: (formData) =>
                       createReply(comment.id, formData),
+                    originalReplyingTo: comment.commenter.username,
                   }}
                 />
               )}
