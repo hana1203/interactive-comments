@@ -17,24 +17,24 @@ export default async function Home() {
   });
 
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
+    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 bg-neutral-grey-50 ">
       <main className="flex flex-col row-start-2 items-center sm:items-start">
         {loggedinUser && (
-          <>
+          <div className="flex flex-col gap-4">
             <CommentsList comments={comments} loggedinUser={loggedinUser} />
             <CommentForm
               loggedinUser={loggedinUser}
               postComment={{ type: "SEND", sendComment: createComment }}
             />
-          </>
+          </div>
         )}
       </main>
       <footer className="row-start-3 flex items-center justify-center">
-        Challenge by{" "}
+        Challenge by
         <a href="https://www.frontendmentor.io?ref=challenge" target="_blank">
           Frontend Mentor
         </a>
-        . Coded by <a href="https://github.com/hana1203">hana1203</a>.
+        . Coded by <a href="https://github.com/hana1203">hana1203 </a>.
       </footer>
     </div>
   );

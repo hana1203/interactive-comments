@@ -84,7 +84,7 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
             }
           }
           return (
-            <div key={comment.id} className="w-full border-2 border-amber-300">
+            <div key={comment.id} className="w-full  flex flex-col gap-4">
               <CommentBox
                 comment={comment}
                 loggedinUser={loggedinUser}
@@ -113,10 +113,10 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
               )}
               {children?.length > 0 && (
                 <div
-                  className={`${
+                  className={`flex flex-col gap-4 ${
                     firstChildrenFlag
                       ? "border-0"
-                      : "border-2 border-red-300 ml-8"
+                      : "border-l-2 border-neutral-grey-100 ml-8 pl-8"
                   }`}
                 >
                   {renderChildren(children)}
