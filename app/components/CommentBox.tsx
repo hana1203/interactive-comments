@@ -9,7 +9,7 @@ import SvgIconReply from "@/public/icons/IconReply";
 import SvgIconEdit from "@/public/icons/IconEdit";
 import SvgIconPlus from "@/public/icons/IconPlus";
 import SvgIconMinus from "@/public/icons/IconMinus";
-import SvgIconDelete from "@/public/icons/IconDelete";
+import DeleteDialogButton from "./DeleteDialogButton";
 
 interface Props {
   comment: Comment;
@@ -76,13 +76,9 @@ const CommentBox = ({
           <span>{comment.createdAt.toLocaleDateString()}</span>
           {loggedinUser.id == comment.commenter.id ? (
             <div className="ml-auto">
-              <Button
-                variant="pinkText"
-                onClick={() => onDeleteComment?.(comment.id)}
-              >
-                <SvgIconDelete />
-                Delete
-              </Button>
+              <DeleteDialogButton
+                onDeleteComment={() => onDeleteComment?.(comment.id)}
+              />
               <Button
                 variant="purpleText"
                 onClick={() => onClickEditComment?.(comment.id)}

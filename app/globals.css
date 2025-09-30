@@ -49,6 +49,8 @@
   --color-neutral-grey-100: var(--grey-100);
   --color-neutral-grey-500: var(--grey-500);
   --color-neutral-grey-800: var(--grey-800);
+  --breakpoint-mobile: 23.438rem; /* 375px */
+  --breakpoint-desktop: 90rem;
 }
 
 @media (prefers-color-scheme: light) {
@@ -100,6 +102,7 @@
   --grey-100: hsl(223, 19%, 93%);
   --grey-500: hsl(211, 10%, 45%);
   --grey-800: hsl(212, 24%, 26%);
+  --mobile-breakpoint: 23.438rem;
 }
 
 .dark {
