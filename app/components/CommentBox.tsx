@@ -1,14 +1,15 @@
 "use client";
 import Image from "next/image";
-import plusIcon from "../../public/images/icon-plus.svg";
-import minusIcon from "../../public/images/icon-minus.svg";
-import editIcon from "../../public/images/icon-edit.svg";
-import deleteIcon from "../../public/images/icon-delete.svg";
-import replyIcon from "../../public/images/icon-reply.svg";
 import { Comment } from "../types/comment";
 import { User } from "../types/user";
 import CommentForm from "./CommentForm";
 import { updateComment } from "../actions/comments";
+import { Button } from "@/components/ui/button";
+import SvgIconReply from "@/public/icons/IconReply";
+import SvgIconEdit from "@/public/icons/IconEdit";
+import SvgIconPlus from "@/public/icons/IconPlus";
+import SvgIconMinus from "@/public/icons/IconMinus";
+import SvgIconDelete from "@/public/icons/IconDelete";
 
 interface Props {
   comment: Comment;
@@ -34,47 +35,72 @@ const CommentBox = ({
   replyingToUsername,
 }: Props) => {
   return (
-    <div className={`border-1 flex`}>
-      <div className="flex flex-col">
-        <button onClick={() => onAddScore(comment.id)}>
-          <Image src={plusIcon} alt="add score" />
-        </button>
-        <span>{comment.score}</span>
-        <button onClick={() => onSubtractScore(comment.id)}>
-          <Image src={minusIcon} alt="subtract score" />
-        </button>
+    <div
+      className={`flex gap-5 p-4 rounded-sm bg-white text-neutral-grey-500 `}
+    >
+      <div className="shrink-0 h-4/5 flex flex-col items-center bg-neutral-grey-50 rounded-md">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => onAddScore(comment.id)}
+        >
+          <SvgIconPlus />
+        </Button>
+        <span className="text-primary-purple-600 font-bold">
+          {comment.score}
+        </span>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => onSubtractScore(comment.id)}
+        >
+          <SvgIconMinus />
+        </Button>
       </div>
-      <div>
-        <div className="flex">
+      <div className="grow">
+        <div className="flex gap-4 items-center pb-2">
           <Image
-            width={30}
-            height={30}
+            width={35}
+            height={35}
             src={comment.commenter.imgPng}
             alt={`${comment.commenter.username} avatar image`}
           />
-          <span>{comment.commenter.username}</span>
+          <span className="font-semibold text-neutral-grey-800">
+            {comment.commenter.username}
+          </span>
           {loggedinUser.id == comment.commenter.id && (
-            <span className="inline-flex items-center rounded-[2px] bg-indigo-400/10 px-1 text-xs font-medium text-indigo-400 inset-ring inset-ring-indigo-400/30">
+            <span className="inline-flex px-1.5 pb-1 text-xs font-medium bg-primary-purple-600 text-white rounded-xs">
               you
             </span>
           )}
           <span>{comment.createdAt.toLocaleDateString()}</span>
           {loggedinUser.id == comment.commenter.id ? (
-            <>
-              <button onClick={() => onDeleteComment?.(comment.id)}>
-                <Image src={deleteIcon} alt="delete" />
+            <div className="ml-auto">
+              <Button
+                variant="pinkText"
+                onClick={() => onDeleteComment?.(comment.id)}
+              >
+                <SvgIconDelete />
                 Delete
-              </button>
-              <button onClick={() => onClickEditComment?.(comment.id)}>
-                <Image src={editIcon} alt="edit" />
+              </Button>
+              <Button
+                variant="purpleText"
+                onClick={() => onClickEditComment?.(comment.id)}
+              >
+                <SvgIconEdit />
                 Edit
-              </button>
-            </>
+              </Button>
+            </div>
           ) : (
-            <button onClick={() => onClickReply?.(comment.id)}>
-              <Image src={replyIcon} alt="reply" />
-              Reply
-            </button>
+            <div className="ml-auto">
+              <Button
+                variant="purpleText"
+                onClick={() => onClickReply?.(comment.id)}
+              >
+                <SvgIconReply />
+                Reply
+              </Button>
+            </div>
           )}
         </div>
         {isOpenEditForm ? (
@@ -91,7 +117,11 @@ const CommentBox = ({
           />
         ) : (
           <div>
-            {comment.parentId && <span>@{replyingToUsername} </span>}
+            {comment.parentId && (
+              <span className="text-primary-purple-600 font-semibold">
+                @{replyingToUsername}{" "}
+              </span>
+            )}
             {comment.content}
           </div>
         )}

@@ -3,6 +3,8 @@ import Form from "next/form";
 import Image from "next/image";
 import { User } from "../types/user";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 type SendComment = {
   type: "SEND";
@@ -31,7 +33,7 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
     const fieldName =
       postComment.type === "UPDATE" ? "updatecomment" : "newcomment";
     const rawValue = (formData.get(fieldName) as string) ?? "";
-    const strippedValue = rawValue.replace(/^@\w+\s+/, "");
+    const strippedValue = rawValue.replace(/^@\w+,\s+/, "");
     formData.set(fieldName, strippedValue);
     switch (postComment.type) {
       case "SEND":
@@ -46,11 +48,11 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
   function initTextValue() {
     switch (postComment.type) {
       case "REPLY":
-        return `@${postComment.originalReplyingTo} `;
+        return `@${postComment.originalReplyingTo}, `;
       case "UPDATE":
         return `${
           postComment.originalReplyingTo
-            ? `@${postComment.originalReplyingTo}`
+            ? `@${postComment.originalReplyingTo}, `
             : ""
         } ${postComment.originalContent}`;
       case "SEND":
@@ -63,41 +65,46 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
   function handleChangeTextAreaValue(
     event: React.ChangeEvent<HTMLTextAreaElement>
   ) {
-    if (postComment.type === "UPDATE" || postComment.type === "REPLY") {
-      setTextAreaValue(event.target.value);
-    }
+    setTextAreaValue(event.target.value);
   }
 
   return (
-    <Form action={linkPostComment} className="border-1">
+    <Form
+      action={linkPostComment}
+      className={`w-full rounded-sm bg-white ${
+        postComment.type === "SEND" ? "m-0" : "-mt-2"
+      }`}
+    >
       <div
-        className={`flex ${
+        className={`flex gap-4 p-4 ${
           postComment.type === "UPDATE" ? "flex-col items-end" : "flex-row"
-        }`}
+        } `}
       >
         {loggedinUser && postComment.type !== "UPDATE" && (
-          <Image
-            width={50}
-            height={50}
-            src={loggedinUser.imgPng}
-            alt={`${loggedinUser.username} avatar image`}
-          />
+          <div>
+            <Image
+              width={50}
+              height={0}
+              src={loggedinUser.imgPng}
+              alt={`${loggedinUser.username} avatar image`}
+            />
+          </div>
         )}
-        <textarea
+        <Textarea
           id={postComment.type === "UPDATE" ? "updatecomment" : "newcomment"}
           name={postComment.type === "UPDATE" ? "updatecomment" : "newcomment"}
           placeholder={postComment.type === "UPDATE" ? "" : "Add a comment... "}
           className="w-full border-1 rounded"
-          {...((postComment.type === "UPDATE" ||
-            postComment.type === "REPLY") && {
-            value: textAreaValue,
-          })}
-          {...((postComment.type === "UPDATE" ||
-            postComment.type === "REPLY") && {
-            onChange: handleChangeTextAreaValue,
-          })}
+          value={textAreaValue}
+          onChange={handleChangeTextAreaValue}
         />
-        <button type="submit">{postComment.type}</button>
+        <Button
+          type="submit"
+          variant="purpleFilled"
+          disabled={textAreaValue.length === 0}
+        >
+          {postComment.type}
+        </Button>
       </div>
     </Form>
   );
