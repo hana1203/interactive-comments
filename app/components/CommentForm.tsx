@@ -2,7 +2,7 @@
 import Form from "next/form";
 import Image from "next/image";
 import { User } from "../types/user";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -45,6 +45,17 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
     }
   }
 
+  function linkPostCommentAfterSubmit(formData: FormData) {
+    try {
+      linkPostComment(formData);
+      if (postComment.type === "SEND") {
+        setTextAreaValue("");
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
   function initTextValue() {
     switch (postComment.type) {
       case "REPLY":
@@ -62,6 +73,17 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
 
   const [textAreaValue, setTextAreaValue] = useState(initTextValue);
 
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    if (!textareaRef.current) return;
+    if (postComment.type === "SEND") return;
+    const element = textareaRef.current;
+    const valueLength = element.value.length;
+    element.focus();
+    element.setSelectionRange(valueLength, valueLength);
+  }, [postComment.type]);
+
   function handleChangeTextAreaValue(
     event: React.ChangeEvent<HTMLTextAreaElement>
   ) {
@@ -70,14 +92,16 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
 
   return (
     <Form
-      action={linkPostComment}
+      action={linkPostCommentAfterSubmit}
       className={`w-full rounded-sm bg-white ${
         postComment.type === "SEND" ? "m-0" : "-mt-2"
       }`}
     >
       <div
-        className={`flex gap-4 p-4 ${
-          postComment.type === "UPDATE" ? "flex-col items-end" : "flex-row"
+        className={`flex gap-4 ${
+          postComment.type === "UPDATE"
+            ? "flex-col items-end pt-4"
+            : "flex-row p-4"
         } `}
       >
         {loggedinUser && postComment.type !== "UPDATE" && (
@@ -94,7 +118,8 @@ const CommentForm = ({ loggedinUser, postComment }: Props) => {
           id={postComment.type === "UPDATE" ? "updatecomment" : "newcomment"}
           name={postComment.type === "UPDATE" ? "updatecomment" : "newcomment"}
           placeholder={postComment.type === "UPDATE" ? "" : "Add a comment... "}
-          className="w-full border-1 rounded"
+          className="w-full rounded"
+          ref={textareaRef}
           value={textAreaValue}
           onChange={handleChangeTextAreaValue}
         />
