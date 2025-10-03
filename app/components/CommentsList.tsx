@@ -49,7 +49,7 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
   const [isOpenReplyForm, setIsOpenReplyForm] =
     useState<Record<string, boolean>>(commentsByOthersObj);
 
-  function handleClickReply(commentId: string) {
+  function handleOpenReplyForm(commentId: string) {
     setIsOpenReplyForm({
       ...isOpenReplyForm,
       [commentId]: !isOpenReplyForm[commentId],
@@ -63,11 +63,23 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
   commentsByMySelf.forEach((c) => (commentsByMySelfObj[c.id] = false));
   const [isOpenEditForm, setIsOpenEditForm] = useState(commentsByMySelfObj);
 
-  function handleEditComment(commentId: string) {
+  function handleOpenEditForm(commentId: string) {
     setIsOpenEditForm({
       ...isOpenEditForm,
       [commentId]: !isOpenEditForm[commentId],
     });
+  }
+
+  function handleReplyComment(commentId: string, formData: FormData) {
+    try {
+      createReply(commentId, formData);
+      setIsOpenReplyForm({
+        ...isOpenReplyForm,
+        [commentId]: false,
+      });
+    } catch (error) {
+      console.error(error);
+    }
   }
 
   function renderChildren(comments: Comment[]) {
@@ -90,9 +102,9 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
                 loggedinUser={loggedinUser}
                 onAddScore={increaseScore}
                 onSubtractScore={decreaseScore}
-                onClickReply={handleClickReply}
+                onOpenReplyForm={handleOpenReplyForm}
                 isOpenEditForm={isOpenEditFormTarget}
-                onClickEditComment={handleEditComment}
+                onOpenEditForm={handleOpenEditForm}
                 onDeleteComment={deleteComment}
                 {...(comment.parentId !== null && {
                   replyingToUsername: getParentCommentUsername(
@@ -106,7 +118,7 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
                   postComment={{
                     type: "REPLY",
                     replyComment: (formData) =>
-                      createReply(comment.id, formData),
+                      handleReplyComment(comment.id, formData),
                     originalReplyingTo: comment.commenter.username,
                   }}
                 />

@@ -17,8 +17,8 @@ interface Props {
   isOpenEditForm: boolean;
   onAddScore: (commentId: string) => void;
   onSubtractScore: (commentId: string) => void;
-  onClickReply?: (commentId: string) => void;
-  onClickEditComment?: (commentId: string) => void;
+  onOpenReplyForm?: (commentId: string) => void;
+  onOpenEditForm?: (commentId: string) => void;
   onDeleteComment?: (commentId: string) => void;
   replyingToUsername?: string;
 }
@@ -28,12 +28,20 @@ const CommentBox = ({
   loggedinUser,
   onAddScore,
   onSubtractScore,
-  onClickReply,
+  onOpenReplyForm,
   isOpenEditForm,
-  onClickEditComment,
+  onOpenEditForm,
   onDeleteComment,
   replyingToUsername,
 }: Props) => {
+  function handleEditComment(commentId: string, formData: FormData) {
+    try {
+      updateComment(commentId, formData);
+      onOpenEditForm?.(commentId);
+    } catch (error) {
+      console.error(error);
+    }
+  }
   return (
     <div
       className={`flex gap-5 p-4 rounded-sm bg-white text-neutral-grey-500 `}
@@ -81,7 +89,7 @@ const CommentBox = ({
               />
               <Button
                 variant="purpleText"
-                onClick={() => onClickEditComment?.(comment.id)}
+                onClick={() => onOpenEditForm?.(comment.id)}
               >
                 <SvgIconEdit />
                 Edit
@@ -91,7 +99,7 @@ const CommentBox = ({
             <div className="ml-auto">
               <Button
                 variant="purpleText"
-                onClick={() => onClickReply?.(comment.id)}
+                onClick={() => onOpenReplyForm?.(comment.id)}
               >
                 <SvgIconReply />
                 Reply
@@ -108,7 +116,8 @@ const CommentBox = ({
                 originalReplyingTo: replyingToUsername,
               }),
               originalContent: comment.content,
-              updateComment: (formData) => updateComment(comment.id, formData),
+              updateComment: (formData) =>
+                handleEditComment(comment.id, formData),
             }}
           />
         ) : (
