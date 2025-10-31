@@ -34,20 +34,34 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
   function sortByCreatedAtAsc(a: Comment, b: Comment) {
     return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
   }
-  rootComments.sort(sortByCreatedAtAsc);
+  function sortByCount(a: Comment, b: Comment) {
+    return b.score - a.score;
+  }
+  // TODO: 루트 상위 부모는 카운트 순서대로 정렬, 하위 레벨은 시간 순대로 정렬
+  // TODO: 시간 표현법 ago로 변경
+
+  rootComments.sort(sortByCount);
   Object.values(childrenByParentId).forEach((arr) =>
     arr.sort(sortByCreatedAtAsc)
   );
+  console.log(rootComments, "루트");
+  console.log(childrenByParentId, "칠드런");
 
-  const commentsByOtherUsers = comments.filter(
-    (c) => loggedinUser.id !== c.commenterId
-  );
-  const commentsByOthersObj: Record<string, boolean> = {};
-  commentsByOtherUsers.forEach(
-    (comment) => (commentsByOthersObj[comment.id] = false)
-  );
-  const [isOpenReplyForm, setIsOpenReplyForm] =
-    useState<Record<string, boolean>>(commentsByOthersObj);
+  const commentsByOtherUsersObj: Record<string, boolean> = {};
+  comments
+    .filter((c) => loggedinUser.id !== c.commenterId)
+    .forEach((comment) => (commentsByOtherUsersObj[comment.id] = false));
+
+  const commentsByMySelfObj: Record<string, boolean> = {};
+  comments
+    .filter((c) => loggedinUser.id === c.commenterId)
+    .forEach((c) => (commentsByMySelfObj[c.id] = false));
+
+  const [isOpenReplyForm, setIsOpenReplyForm] = useState<
+    Record<string, boolean>
+  >(commentsByOtherUsersObj);
+
+  const [isOpenEditForm, setIsOpenEditForm] = useState(commentsByMySelfObj);
 
   function handleOpenReplyForm(commentId: string) {
     setIsOpenReplyForm({
@@ -55,14 +69,6 @@ const CommentsList = ({ comments, loggedinUser }: Props) => {
       [commentId]: !isOpenReplyForm[commentId],
     });
   }
-
-  const commentsByMySelf = comments.filter(
-    (c) => loggedinUser.id === c.commenterId
-  );
-  const commentsByMySelfObj: Record<string, boolean> = {};
-  commentsByMySelf.forEach((c) => (commentsByMySelfObj[c.id] = false));
-  const [isOpenEditForm, setIsOpenEditForm] = useState(commentsByMySelfObj);
-
   function handleOpenEditForm(commentId: string) {
     setIsOpenEditForm({
       ...isOpenEditForm,
