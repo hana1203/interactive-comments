@@ -29,12 +29,12 @@ export default async function Home() {
           </div>
         )}
       </main>
-      <footer className="row-start-3 flex items-center justify-center">
-        Challenge by
+      <footer className="row-start-3">
+        Challenge by{" "}
         <a href="https://www.frontendmentor.io?ref=challenge" target="_blank">
           Frontend Mentor
         </a>
-        . Coded by <a href="https://github.com/hana1203">hana1203 </a>.
+        . Coded by <a href="https://github.com/hana1203">hana1203</a>.
       </footer>
     </div>
   );

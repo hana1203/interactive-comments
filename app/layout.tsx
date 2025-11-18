@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { Rubik } from "next/font/google";
+import localFonts from "next/font/local";
 import "./globals.css";
 
-const rubikSans = Rubik({
+const rubikSans = localFonts({
   variable: "--font-rubik-sans",
-  subsets: ["latin"],
+  src: [
+    {
+      path: "../public/fonts/rubik/Rubik-VariableFont_wght.ttf",
+      style: "normal",
+      weight: "400 500 700",
+    },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -20,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${rubikSans.variable} ${rubikSans.variable} antialiased
+        className={`${rubikSans.className} antialiased
         `}
       >
         {children}
